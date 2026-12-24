@@ -281,6 +281,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--version', action='version', version=(RESOURCES / 'VERSION').read_text('utf-8').strip())
     ap.add_argument('--adb'); ap.add_argument('--serial'); ap.add_argument('--no-browser', action='store_true')
     sub = ap.add_subparsers(dest='command')
     sub.add_parser('status'); sub.add_parser('restore'); sub.add_parser('install'); sub.add_parser('activate')

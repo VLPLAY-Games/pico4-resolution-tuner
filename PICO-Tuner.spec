@@ -3,6 +3,7 @@ from pathlib import Path
 root = Path(SPECPATH)
 a = Analysis([str(root / 'pico_tuner.py')], pathex=[str(root)],
              binaries=[], datas=[(str(root / 'assets'), 'assets'),
+                                 (str(root / 'VERSION'), '.'),
                                  (str(root / 'dist/PICO-Tuner.apk'), '.')],
              hiddenimports=[], hookspath=[], hooksconfig={}, runtime_hooks=[],
              excludes=[], noarchive=False)

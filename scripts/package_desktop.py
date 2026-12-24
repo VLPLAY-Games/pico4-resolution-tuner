@@ -22,7 +22,8 @@ with zipfile.ZipFile(archive) as z:
     z.extractall(portable)
 if args.platform == 'linux':
     (portable / 'platform-tools/adb').chmod(0o755)
-shutil.copy2(root / 'README.md', portable / 'README.md')
+for name in ('README.md', 'README.en.md', 'VERSION'):
+    shutil.copy2(root / name, portable / name)
 shutil.copy2(root / 'docs/SAFETY.md', portable / 'SAFETY.md')
 shutil.copy2(root / 'dist/PICO-Tuner.apk', portable / 'PICO-Tuner.apk')
 output = root / ('dist/PICO-Tuner-' + ('Windows-x64' if args.platform == 'windows' else 'Linux-x64'))
