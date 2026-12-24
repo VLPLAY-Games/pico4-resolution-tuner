@@ -118,3 +118,14 @@ python scripts/package_desktop.py --platform windows
 
 Для Linux заменить windows на linux. Сборка выполняется на соответствующей ОС;
 Windows EXE собирается на Windows, Linux executable — на Linux.
+
+Для установки и открытия APK с Linux (из каталога проекта):
+
+```
+./scripts/install-headset.sh
+```
+
+Этот скрипт проверяет модель/прошивку и выполняет обычный adb install.
+Он не меняет разрешение автоматически: профиль выбирается в интерфейсе.
+Если `gh api user --jq .login` в вашем терминале выдаёт 401, сначала выполните
+`gh auth login -h github.com`, затем повторите создание репозитория.

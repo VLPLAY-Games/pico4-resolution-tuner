@@ -15,9 +15,27 @@ if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
   git add .
   git commit -m 'Add safe PICO 4 resolution tuner and automated builds'
 fi
-# Fails if the repository name is already taken; never overwrites an existing repo.
-gh repo create "$PICO_GH_USER/$PICO_REPO_NAME" --private --source . --remote origin \
-  --description 'PICO 4 resolution profiles: headset APK, Windows/Linux UI and automated builds'
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  echo 'Commit local changes before publishing.' >&2
+  exit 1
+fi
+# Resume only a remote already attached to this local project. Otherwise create new.
+PICO_ORIGIN="$(git remote get-url origin 2>/dev/null || true)"
+if [ -n "$PICO_ORIGIN" ]; then
+  case "$PICO_ORIGIN" in
+    "https://github.com/$PICO_GH_USER/$PICO_REPO_NAME"|"https://github.com/$PICO_GH_USER/$PICO_REPO_NAME.git"|"git@github.com:$PICO_GH_USER/$PICO_REPO_NAME.git") ;;
+    *) echo 'origin points to another repository; stopped without changing it.' >&2; exit 1 ;;
+  esac
+  PICO_IS_PRIVATE="$(gh api "repos/$PICO_GH_USER/$PICO_REPO_NAME" --jq .private)"
+  if [ "$PICO_IS_PRIVATE" != true ]; then
+    echo 'Existing origin is not private; stopped without uploading.' >&2
+    exit 1
+  fi
+else
+  # An unrelated existing repository with the same name is never reused.
+  gh repo create "$PICO_GH_USER/$PICO_REPO_NAME" --private --source . --remote origin \
+    --description 'PICO 4 resolution profiles: headset APK, Windows/Linux UI and automated builds'
+fi
 python3 - <<'PY' | gh secret set ANDROID_KEYSTORE_BASE64 --repo "$PICO_GH_USER/$PICO_REPO_NAME"
 import base64
 from pathlib import Path
