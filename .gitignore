@@ -30,3 +30,6 @@ venv/
 Thumbs.db
 # Local preview only
 /docs/preview.html
+
+# Local device diagnostics and copied binaries
+/diagnostics/

@@ -14,6 +14,7 @@ import sys
 import tempfile
 import threading
 import webbrowser
+from render_measurement import parse_render_log
 
 FROZEN = getattr(sys, 'frozen', False)
 HERE = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
@@ -22,6 +23,8 @@ PACKAGE = 'ru.local.picotuner'
 REMOTE = '/sdcard/Android/data/ru.local.picotuner/files'
 WIDTH = 'persist.pvr.config.eyebuffer_width'
 HEIGHT = 'persist.pvr.config.eyebuffer_height'
+OVR_WIDTH = 'debug.sys.ovrport.fixedtexturewidth'
+OVR_HEIGHT = 'debug.sys.ovrport.fixedtextureheight'
 KNOWN = {
  'com.beatgames.beatsaber': 'Beat Saber',
  'mr.com.MightyCoconut.WalkaboutMiniGolf': 'Walkabout Mini Golf',
@@ -95,9 +98,11 @@ class Device:
             raise RuntimeError('ADB подключён без root. Нужен уже настроенный root-ADB; программа не получает root через эксплойты.')
 
     def current(self):
-        command = "printf 'W=%s\\nH=%s\\nR=%s\\nD=%s\\n' \"$(getprop " + WIDTH + ")\" \"$(getprop " + HEIGHT + ")\" \"$(getprop persist.pvr.config.refresh_rate)\" \"$(getprop sys.pvr.display.type)\""
+        keys = [WIDTH, HEIGHT, 'persist.pvr.config.refresh_rate', 'sys.pvr.display.type', OVR_WIDTH, OVR_HEIGHT]
+        # Prefix each value so empty properties are retained even after stdout.strip().
+        command = ' ; '.join("printf 'K" + str(i) + "=%s\\n' \"$(getprop " + key + ")\"" for i, key in enumerate(keys))
         values = dict(line.split('=', 1) for line in self.shell(command).splitlines() if '=' in line)
-        return [values.get(k, '') for k in ('W', 'H', 'R', 'D')]
+        return [values.get('K' + str(i), '') for i in range(len(keys))]
 
     def read_state(self):
         self.root()
@@ -106,10 +111,17 @@ class Device:
             original_value(state['original']['width']); original_value(state['original']['height'])
             for p, n in state['profiles'].items():
                 validate_package(p); validate_size(n)
+            if 'ovr_width' not in state['original'] or 'ovr_height' not in state['original']:
+                current = self.current()
+                state['original'].setdefault('ovr_width', original_value(current[4]))
+                state['original'].setdefault('ovr_height', original_value(current[5]))
+                self.write_state(state)
+            original_value(state['original']['ovr_width']); original_value(state['original']['ovr_height'])
             self.backup_original(state)
             return state
         current = self.current()
-        state = {'original': {'width': original_value(current[0]), 'height': original_value(current[1])},
+        state = {'original': {'width': original_value(current[0]), 'height': original_value(current[1]),
+                              'ovr_width': original_value(current[4]), 'ovr_height': original_value(current[5])},
                  'profiles': json.loads((RESOURCES / 'assets/defaults.json').read_text('utf-8'))}
         self.write_state(state)
         return state
@@ -148,23 +160,39 @@ class Device:
     def apply(self, state, resolution):
         validate_size(resolution); self.root()
         previous = self.current()
-        w = str(resolution) if resolution else original_value(state['original']['width'])
-        h = str(resolution) if resolution else original_value(state['original']['height'])
+        original = state['original']
+        target = [str(resolution)] * 4 if resolution else [original_value(original.get(k, '')) for k in ('width', 'height', 'ovr_width', 'ovr_height')]
+        before = [previous[i] for i in (0, 1, 4, 5)]
         try:
-            self.write_values(w, h)
-            if self.current()[:2] != [w, h]:
-                raise RuntimeError('Система не сохранила разрешение')
+            self.write_values(*target)
+            after = self.current()
+            if [after[i] for i in (0, 1, 4, 5)] != target:
+                raise RuntimeError('Система не сохранила разрешение PICO/OVR')
         except Exception as failure:
             try:
-                self.write_values(original_value(previous[0]), original_value(previous[1]))
-                if self.current()[:2] != previous[:2]:
+                self.write_values(*before)
+                after = self.current()
+                if [after[i] for i in (0, 1, 4, 5)] != before:
                     raise RuntimeError('Значения после отката не совпали')
             except Exception as rollback:
                 raise RuntimeError(f'{failure}; откат не удался: {rollback}') from failure
             raise
 
-    def write_values(self, w, h):
-        self.shell('setprop ' + WIDTH + ' ' + shlex.quote(original_value(w)) + ' && setprop ' + HEIGHT + ' ' + shlex.quote(original_value(h)))
+    def write_values(self, w, h, ovr_w, ovr_h):
+        properties = [(WIDTH, w), (HEIGHT, h), (OVR_WIDTH, ovr_w), (OVR_HEIGHT, ovr_h)]
+        self.shell(' && '.join('setprop ' + key + ' ' + shlex.quote(original_value(value)) for key, value in properties))
+
+    def measure(self, package):
+        validate_package(package)
+        pids = self.shell('pidof ' + shlex.quote(package)).split()
+        if not pids or not pids[0].isdigit():
+            return {'available': False, 'reason': 'Приложение сейчас не запущено'}
+        log = self.shell('logcat -d -v threadtime --pid=' + pids[0] + ' -t 12000')
+        result = parse_render_log(log)
+        result.update(package=package, pid=int(pids[0]))
+        if not result['available']:
+            result['reason'] = 'В доступных логах нет размера Eye Buffer. Дождитесь загрузки игры и повторите проверку.'
+        return result
 
     def launch(self, p, n):
         validate_package(p); validate_size(n); self.root()
@@ -180,7 +208,7 @@ class Device:
             if 'Status: ok' not in output or 'Error:' in output:
                 raise RuntimeError(output)
         except Exception:
-            self.write_values(previous[0], previous[1])
+            self.write_values(previous[0], previous[1], previous[4], previous[5])
             raise
         state['profiles'][p] = n
         self.write_state(state)
@@ -191,6 +219,8 @@ class Device:
             state = self.read_state()
             return {'state': state, 'apps': self.apps(), 'device': 'PICO 4 · ' + self.shell('getprop ro.build.display.id'),
                     'current': self.current(), 'connected': True}
+        if action == 'measure':
+            return {'measurement': self.measure(req['package'])}
         if action == 'save':
             p, n = validate_package(req['package']), validate_size(req['resolution'])
             state = self.read_state(); state['profiles'][p] = n; self.write_state(state)
@@ -202,7 +232,7 @@ class Device:
             apk = HERE / 'PICO-Tuner.apk'
             if not apk.exists():
                 apk = RESOURCES / 'PICO-Tuner.apk' if FROZEN else HERE / 'dist/PICO-Tuner.apk'
-            self.run(['install', '-r', str(apk)], timeout=90)
+            self.run(['install', '--no-incremental', '-r', str(apk)], timeout=90)
         elif action == 'activate':
             self.root()
             self.run(['tcpip', '5555'])
@@ -254,6 +284,7 @@ def main():
     ap.add_argument('--adb'); ap.add_argument('--serial'); ap.add_argument('--no-browser', action='store_true')
     sub = ap.add_subparsers(dest='command')
     sub.add_parser('status'); sub.add_parser('restore'); sub.add_parser('install'); sub.add_parser('activate')
+    measure_parser = sub.add_parser('measure'); measure_parser.add_argument('package')
     for command in ('save', 'launch'):
         p = sub.add_parser(command); p.add_argument('package'); p.add_argument('resolution', type=int)
     args = ap.parse_args()
@@ -262,6 +293,8 @@ def main():
         req = {'action': args.command}
         if args.command in ('save', 'launch'):
             req.update(package=args.package, resolution=args.resolution)
+        if args.command == 'measure':
+            req['package'] = args.package
         print(json.dumps(device.dispatch(req), ensure_ascii=False, indent=2)); return
     server = Server(('127.0.0.1', 0), device)
     url = 'http://127.0.0.1:' + str(server.server_port) + '/'

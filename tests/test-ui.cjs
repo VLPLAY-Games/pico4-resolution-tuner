@@ -19,7 +19,7 @@ const state={profiles,original:{width:'1920',height:'1920'}};
 const calls=[];
 const context = vm.createContext({
  document:{getElementById:get,querySelectorAll:()=>[],createElement:()=>new Element()},
- PicoNative:{call:s=>{const req=JSON.parse(s);calls.push(req);if(req.action==='save')state.profiles[req.package]=req.resolution;return JSON.stringify({ok:true,state,apps,device:'Test PICO',current:['1920','1920','90','90.000000']});}},
+ PicoNative:{call:s=>{const req=JSON.parse(s);calls.push(req);if(req.action==='measure')return JSON.stringify({ok:true,measurement:{available:true,width:2304,height:2304,time:'12-24 20:56:45.372'}});if(req.action==='save')state.profiles[req.package]=req.resolution;return JSON.stringify({ok:true,state,apps,device:'Test PICO',current:['1920','1920','90','90.000000']});}},
  setTimeout,confirm:()=>true,console
 });
 const wait=()=>new Promise(r=>setTimeout(r,160));
@@ -39,5 +39,6 @@ const wait=()=>new Promise(r=>setTimeout(r,160));
  get('resolution').value='1650';vm.runInContext('launch()',context);await wait();
  const launch=calls.find(c=>c.action==='launch');assert.equal(launch.resolution,1650);assert.equal(launch.package,'com.polyarc.MossGame');
  get('search').value='Moss';vm.runInContext('render()',context);assert.equal(get('count').textContent,'2 приложений');
+ vm.runInContext('measure()',context);await wait();assert.match(get('measurement').textContent,/2304 × 2304/);
  console.log('UI behavior: PASS (six presets, exact Moss values, save, external refresh, invalid size blocked, launch, search)');
 })().catch(e=>{console.error(e);process.exitCode=1;});

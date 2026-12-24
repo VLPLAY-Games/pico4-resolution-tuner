@@ -9,18 +9,19 @@ from pico_tuner import Device, Server, validate_package, validate_size
 
 class FakeDevice(Device):
     def __init__(self):
-        self.values = ['1920', '1920', '90', '90.000000']
+        self.values = ['1920', '1920', '90', '90.000000', '', '']
         self.calls = []
         self.fail_once = False
     def root(self): pass
     def current(self): return self.values[:]
-    def write_values(self, w, h):
-        self.calls.append((w, h))
+    def write_values(self, w, h, ow, oh):
+        self.calls.append((w, h, ow, oh))
         if self.fail_once:
             self.values[0] = w
             self.fail_once = False
             raise RuntimeError('second property failed')
         self.values[:2] = [w, h]
+        self.values[4:] = [ow, oh]
     def dispatch(self, req):
         self.calls.append(req)
         return {'connected': True}
@@ -38,13 +39,18 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'second property failed'):
             d.apply({'original': {'width': '1504', 'height': '1504'}}, 1680)
         self.assertEqual(d.values[:2], ['1920', '1920'])
-        self.assertEqual(d.calls, [('1680', '1680'), ('1920', '1920')])
+        self.assertEqual(d.calls, [('1680', '1680', '1680', '1680'), ('1920', '1920', '', '')])
 
     def test_restore_preserves_unset_and_nonsquare_originals(self):
         for w, h in [('', ''), ('1800', '1920')]:
             d = FakeDevice()
             d.apply({'original': {'width': w, 'height': h}}, 0)
             self.assertEqual(d.values[:2], [w, h])
+
+    def test_restore_clears_temporary_ovr_overrides(self):
+        d = FakeDevice(); d.values[4:] = ['1920', '1920']
+        d.apply({'original': {'width': '1920', 'height': '1920', 'ovr_width': '', 'ovr_height': ''}}, 0)
+        self.assertEqual(d.values[4:], ['', ''])
 
     def test_desktop_api_requires_secret_and_valid_host(self):
         device = FakeDevice(); server = Server(('127.0.0.1', 0), device)
