@@ -1,0 +1,85 @@
+name: Build APK and desktop apps
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: python -m unittest discover -s tests -v
+      - run: node tests/test-ui.cjs
+  apk:
+    needs: test
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: sdkmanager 'platforms;android-29' 'build-tools;34.0.0'
+      - name: Restore stable signing key
+        env:
+          SIGNING_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo 'Set the ANDROID_KEYSTORE_BASE64 repository secret before building.'
+            exit 1
+          fi
+          mkdir -p tools
+          printf '%s' "$SIGNING_KEY" | base64 --decode > tools/signing.p12
+          chmod 600 tools/signing.p12
+      - name: Build and verify APK
+        run: |
+          export PICO_BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          export PICO_ANDROID_JAR="$ANDROID_HOME/platforms/android-29/android.jar"
+          export PICO_JAVA_HOME="$JAVA_HOME"
+          ./build.sh
+          javac -cp build/classes -d build/classes tests/AdbFrameTest.java
+          java -cp build/classes AdbFrameTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PICO-Tuner-APK
+          path: dist/PICO-Tuner.apk
+  desktop:
+    needs: apk
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows
+            artifact: PICO-Tuner-Windows-x64
+          - os: ubuntu-22.04
+            platform: linux
+            artifact: PICO-Tuner-Linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: PICO-Tuner-APK
+          path: dist
+      - run: python -m pip install -r requirements-build.txt
+      - run: python -m PyInstaller --noconfirm PICO-Tuner.spec
+      - run: python scripts/package_desktop.py --platform ${{ matrix.platform }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.artifact }}.zip
