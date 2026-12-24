@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from render_measurement import parse_render_log
+from pico_tuner import Device
 
 class MeasurementTests(unittest.TestCase):
     def test_latest_eye_buffer_excludes_tiny_auxiliary_texture(self):
@@ -15,6 +16,13 @@ class MeasurementTests(unittest.TestCase):
         self.assertEqual((result['width'], result['height']), (1808, 1808))
         self.assertEqual(result['recommended'], [1504, 1504])
         self.assertEqual(result['time'], '12-24 20:53:28.021')
+
+    def test_stopped_app_is_reported_without_adb_failure(self):
+        device = Device.__new__(Device)
+        device.shell = lambda command: ''
+        result = device.measure('com.beatgames.beatsaber')
+        self.assertFalse(result['available'])
+        self.assertIn('не запущено', result['reason'])
 
     def test_no_measurement_does_not_claim_property_value(self):
         result = parse_render_log('getprop width:1920 height:1920')

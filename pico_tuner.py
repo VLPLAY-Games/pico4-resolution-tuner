@@ -184,7 +184,7 @@ class Device:
 
     def measure(self, package):
         validate_package(package)
-        pids = self.shell('pidof ' + shlex.quote(package)).split()
+        pids = self.shell('pidof ' + shlex.quote(package) + ' || true').split()
         if not pids or not pids[0].isdigit():
             return {'available': False, 'reason': 'Приложение сейчас не запущено'}
         log = self.shell('logcat -d -v threadtime --pid=' + pids[0] + ' -t 12000')
