@@ -3,14 +3,16 @@ package ru.local.picotuner;
 import android.content.*;
 import org.json.*;
 
-/** Serial bridge operations; no background watchers or automatic restarts. */
+/** Serial UI operations and opt-in cold-launch automation controls. */
 final class TunerController {
     private final Context context;
     private final ProfileStore store;
+    private final AutoMode autoMode;
 
     TunerController(Context context) throws Exception {
         this.context = context;
         store = new ProfileStore(context);
+        autoMode = new AutoMode(context);
     }
 
     private void requireCompatibility(JSONObject request) throws Exception {
@@ -34,6 +36,7 @@ final class TunerController {
         result.put("configuredHz", Shell.run("getprop persist.pvr.config.refresh_rate"));
         result.put("reportedHz", Shell.run("getprop sys.pvr.display.type"));
         result.put("connected", true);
+        result.put("automation", autoMode.status());
         return result;
     }
 
@@ -41,6 +44,7 @@ final class TunerController {
         JSONObject state = store.read();
         state.getJSONObject("profiles").put(packageName, resolution);
         store.write(state);
+        autoMode.sync(state);
     }
 
     private void apply(JSONObject request, boolean launchGame) throws Exception {
@@ -51,8 +55,10 @@ final class TunerController {
         requireCompatibility(request);
         Intent launch = context.getPackageManager().getLaunchIntentForPackage(packageName);
         if (launch == null) throw new Exception("Application has no launcher activity");
+        autoMode.invalidate();
         String[] before = ResolutionSettings.read();
         JSONObject state = store.read();
+        save(packageName, resolution);
         if (launchGame) Shell.run("am force-stop " + Shell.quote(packageName));
         ResolutionSettings.apply(state.getJSONObject("original"), resolution);
         if (launchGame) {
@@ -99,8 +105,15 @@ final class TunerController {
             case "launch":
                 apply(request, true);
                 break;
+            case "automation":
+                boolean enableAuto = request.getBoolean("enabled");
+                if (enableAuto) requireCompatibility(request);
+                result.put("automation", autoMode.configure(enableAuto, request.optBoolean("retry"),
+                        request.optBoolean("allowUntested"), store.read()));
+                break;
             case "restore":
                 requireCompatibility(request);
+                autoMode.configure(false, false, false, store.read());
                 ResolutionSettings.apply(store.read().getJSONObject("original"), 0);
                 break;
             default:

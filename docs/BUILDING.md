@@ -19,7 +19,7 @@ Install with `adb install --no-incremental -r dist/PICO-Tuner.apk`. Installation
 
 ## CI and release automation
 
-`.github/workflows/build.yml` tests the UI, builds the APK, verifies signing, runs ADB protocol tests and resolution transaction tests, and uploads `PICO-Tuner-APK`. No desktop applications are built.
+`.github/workflows/build.yml` tests the UI, builds the APK, verifies signing, runs ADB protocol tests and resolution transaction tests, and uploads `PICO-Tuner-APK`. No desktop applications are built. `tests/device/` contains a separate same-signature instrumentation runner for opt-in device checks; it is not included in the production APK. Use only on an explicitly authorized headset and remove the test package afterward.
 
 CI requires the repository secret `ANDROID_KEYSTORE_BASE64`, containing the existing PKCS12 signing key as base64. The current local build key uses the build password configured in `build.sh`; do not commit the key itself. Replacing the key prevents in-place updates.
 

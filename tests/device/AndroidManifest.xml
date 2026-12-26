@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ru.local.picotuner.test">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="29"/>
+  <instrumentation android:name="ru.local.picotuner.DeviceSmoke" android:targetPackage="ru.local.picotuner"/>
+  <application android:label="PICO Tuner temporary device tests"/>
+</manifest>

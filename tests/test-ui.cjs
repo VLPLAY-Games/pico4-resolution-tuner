@@ -42,6 +42,7 @@ let savedLanguage = 'en';
 let testedFirmware = true;
 let confirmResults = [];
 let failStatus = false;
+let automation = {enabled: false, running: false, retry: false};
 const context = vm.createContext({
   document: {
     documentElement: {},
@@ -53,6 +54,7 @@ const context = vm.createContext({
     call: input => {
       const request = JSON.parse(input);
       calls.push(request);
+      if (request.action === 'automation') automation = {enabled: request.enabled, running: request.enabled, retry: request.retry};
       if (request.action === 'language') savedLanguage = request.value;
       if (request.action === 'save') state.profiles[request.package] = request.resolution;
       if (request.action === 'measure') {
@@ -62,7 +64,7 @@ const context = vm.createContext({
       }
       if (request.action === 'status' && failStatus) return JSON.stringify({ok: false, error: 'Offline'});
       return JSON.stringify({
-        ok: true, state, apps, device: 'Test PICO', current: ['1920', '1920', '1920', '1920'],
+        ok: true, state, apps, automation, device: 'Test PICO', current: ['1920', '1920', '1920', '1920'],
         configuredHz: '90', reportedHz: '72.000000', language: savedLanguage,
         firmware: testedFirmware ? '5.9.9' : '5.13.0', testedFirmware,
       });
@@ -152,6 +154,28 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
   assert.match(get('measurement').textContent, /Latest buffer/);
   await run('restore()');
   assert.ok(calls.some(request => request.action === 'restore' && request.allowUntested));
+
+  testedFirmware = true;
+  await run('refresh()');
+  assert.equal(get('autoEnabled').checked, false);
+  assert.equal(get('autoRetry').disabled, true);
+  get('autoEnabled').checked = true;
+  confirmResults = [false];
+  const beforeAutoCancelled = calls.length;
+  await get('autoEnabled').onchange();
+  assert.equal(calls.length, beforeAutoCancelled);
+  assert.equal(get('autoEnabled').checked, false);
+  get('autoEnabled').checked = true;
+  await get('autoEnabled').onchange();
+  assert.equal(automation.enabled, true);
+  assert.equal(automation.retry, false);
+  get('autoRetry').checked = true;
+  await get('autoRetry').onchange();
+  assert.equal(automation.retry, true);
+  get('autoEnabled').checked = false;
+  await get('autoEnabled').onchange();
+  assert.equal(automation.enabled, false);
+  assert.equal(get('autoRetry').disabled, true);
 
   failStatus = true;
   await run('refresh()');

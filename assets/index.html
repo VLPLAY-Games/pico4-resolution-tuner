@@ -257,7 +257,7 @@ select {
   <header>
     <div class="brand">
       <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#61dfbe"/><path d="M14 25h36v18H38l-6-5-6 5H14z" fill="#102738"/><path d="M23 16v9m18-9v9" stroke="#102738" stroke-width="5"/><circle cx="24" cy="33" r="4" fill="#61dfbe"/><circle cx="40" cy="33" r="4" fill="#61dfbe"/></svg>
-      <h1>PICO Tuner <span id="version">1.0.0</span></h1>
+      <h1>PICO Tuner <span id="version">1.1.0</span></h1>
     </div>
     <span id="device">PICO 4</span>
     <span id="connection" class="connection" role="status"></span>
@@ -269,6 +269,12 @@ select {
   <div id="message" class="status" role="status"></div>
   <main>
     <section>
+      <div class="current">
+        <label><input type="checkbox" id="autoEnabled"> <span data-i18n="autoLabel"></span></label>
+        <label><input type="checkbox" id="autoRetry"> <span data-i18n="retryLabel"></span></label>
+        <div id="autoStatus" class="muted"></div>
+        <p class="muted" data-i18n="autoHelp"></p>
+      </div>
       <input id="search" type="search">
       <label class="muted"><input id="system" type="checkbox"> <span data-i18n="system"></span></label>
       <p id="count" class="muted"></p>
@@ -303,6 +309,18 @@ select {
 
 const strings = {
   en: {
+    event_ready: 'Waiting for a cold launch',
+    event_applied: 'Properties applied and verified',
+    event_applyFailed: 'Property application failed',
+    event_skippedRunning: 'Running session left unchanged',
+    event_retried: 'One startup retry performed',
+    event_disabled: 'Disabled',
+    event_starting: 'Starting',
+    autoLabel: 'Automatic profiles for normal launches', retryLabel: 'Allow one startup retry on confirmed property failure',
+    autoHelp: 'Applies saved profiles before a closed game starts. Running games are left alone. Re-enable after reboot. No logs or menu scaling can trigger a retry. Turning this off stops future automatic actions; the last resolution remains active.',
+    autoOn: 'Automatic mode active', autoOff: 'Automatic mode off', autoEvent: 'Last event: {event} · {package} · {duration} ms · retries: {count}',
+    autoConfirm: 'Enable the root pre-launch handler? It runs until disabled or the headset restarts. Launch processing is guarded by a 300 ms watchdog.',
+    retryConfirm: 'Allow at most one automatic restart during the first six seconds of a new game launch, only when resolution properties demonstrably failed or were overwritten? Already running sessions are excluded.',
     refresh: 'Refresh', system: 'Show system apps', search: 'Find a game or application',
     connected: 'ADB connected', disconnected: 'ADB disconnected', connecting: 'Connecting…',
     choose: 'Select a game', buffer: 'Base Eye Buffer per eye', pixels: 'pixels',
@@ -310,7 +328,7 @@ const strings = {
     save: 'Save profile', apply: 'Apply without launching', launch: 'Apply & launch',
     restore: 'Restore original resolution', auto: 'Auto', apps: '{count} applications',
     applyHelp: 'Apply without launching, then open the game normally from the PICO library or file manager. Changes take effect when the game creates its buffer; a running game may need a restart.',
-    globalHelp: 'Resolution settings are global. Normal launches use the last applied resolution. Saved profiles do not switch automatically when starting games outside PICO Tuner. Temporary OVR settings reset after a headset reboot.',
+    globalHelp: 'Resolution settings are global. Normal launches use the last applied resolution. Enable automatic mode to apply saved profiles on normal cold launches. Temporary OVR settings reset after a headset reboot.',
     measurementHelp: 'The check reads the latest game buffer from logs. A game or menu may use its own resolution multiplier. Game FPS is not measured. Refresh rate, CPU/GPU and FFR settings are left unchanged.',
     footer: 'PICO 4 · Native headset app · Existing local root-ADB required on port 5555 · Apache License 2.0',
     configured: 'Configured refresh rate: {value} Hz', reported: 'System-reported refresh rate: {value} Hz',
@@ -331,6 +349,18 @@ const strings = {
     failed: 'Operation failed', version: 'Version {version}',
   },
   ru: {
+    event_ready: 'Ожидание нового запуска',
+    event_applied: 'Параметры применены и проверены',
+    event_applyFailed: 'Ошибка применения параметров',
+    event_skippedRunning: 'Работающая сессия не затронута',
+    event_retried: 'Выполнен один повторный запуск',
+    event_disabled: 'Выключено',
+    event_starting: 'Включение',
+    autoLabel: 'Автоматические профили при обычном запуске', retryLabel: 'Разрешить один повторный запуск при подтверждённом сбое параметров',
+    autoHelp: 'Применяет сохранённый профиль перед стартом закрытой игры. Работающие игры не трогает. После перезагрузки включите снова. Нет логов или другой масштаб меню — не причина перезапуска. Выключение останавливает будущие действия; последнее разрешение остаётся.',
+    autoOn: 'Автоматический режим включён', autoOff: 'Автоматический режим выключен', autoEvent: 'Последнее событие: {event} · {package} · {duration} мс · повторов: {count}',
+    autoConfirm: 'Включить root-обработчик запуска? Он работает до выключения или перезагрузки шлема. Обработка защищена ограничением 300 мс.',
+    retryConfirm: 'Разрешить максимум один автоматический перезапуск в первые шесть секунд нового запуска, только если запись параметров разрешения не удалась или они были перезаписаны? Уже работающие сессии исключены.',
     refresh: 'Обновить', system: 'Показывать системные приложения', search: 'Найти игру или приложение',
     connected: 'ADB подключён', disconnected: 'ADB отключён', connecting: 'Подключение…',
     choose: 'Выберите игру', buffer: 'Базовый Eye Buffer на один глаз', pixels: 'пикселей',
@@ -338,7 +368,7 @@ const strings = {
     save: 'Сохранить профиль', apply: 'Применить без запуска', launch: 'Применить и запустить',
     restore: 'Восстановить исходное разрешение', auto: 'Авто', apps: '{count} приложений',
     applyHelp: 'Примените без запуска, затем откройте игру как обычно из библиотеки PICO или проводника. Настройка действует при создании буфера; запущенной игре может понадобиться перезапуск.',
-    globalHelp: 'Разрешение — глобальная настройка. Обычный запуск использует последнее применённое разрешение. Сохранённые профили автоматически не переключаются при запуске вне PICO Tuner. Временные параметры OVR сбрасываются после перезагрузки шлема.',
+    globalHelp: 'Разрешение — глобальная настройка. Обычный запуск использует последнее применённое разрешение. Включите автоматический режим для применения сохранённых профилей при обычном запуске закрытых игр. Временные параметры OVR сбрасываются после перезагрузки шлема.',
     measurementHelp: 'Проверка читает последний буфер игры из логов. Игра или меню могут использовать свой множитель разрешения. FPS игры не измеряется. Частоты, CPU/GPU и FFR не меняются.',
     footer: 'PICO 4 · Приложение для шлема · Нужен существующий локальный root-ADB на порту 5555 · Apache License 2.0',
     configured: 'Настроенная частота: {value} Гц', reported: 'Частота по данным системы: {value} Гц',
@@ -414,6 +444,35 @@ function showCurrent() {
   element('firmwareWarning').textContent = text('untested', {version: data.firmware});
 }
 
+function showAutomation() {
+  const info = data && data.automation || {};
+  element('autoEnabled').checked = !!info.enabled;
+  element('autoRetry').checked = !!info.retry;
+  element('autoRetry').disabled = !info.enabled;
+  element('autoStatus').textContent = text(info.enabled ? 'autoOn' : 'autoOff')
+    + (info.result ? '. ' + text('autoEvent', {
+      event: text('event_' + info.result), package: info.package || '—',
+      duration: info.durationMs || 0, count: info.restarts || 0,
+    }) : '') + (info.error ? '. ' + info.error : '');
+}
+
+function configureAutomation() {
+  const enabled = element('autoEnabled').checked;
+  const retry = element('autoRetry').checked;
+  const old = data && data.automation || {};
+  if (enabled && !old.enabled && !confirm(text('autoConfirm'))) return showAutomation();
+  if (enabled && retry && !old.retry && !confirm(text('retryConfirm'))) return showAutomation();
+  if (enabled && !compatibilityConsent()) return showAutomation();
+  return task(async () => {
+    try {
+      const result = await call('automation', {enabled, retry, allowUntested: enabled && !data.testedFirmware});
+      data.automation = result.automation;
+    } finally {
+      showAutomation();
+    }
+  });
+}
+
 function showMeasurement() {
   let value = text('unchecked');
   if (lastMeasurement) {
@@ -434,6 +493,7 @@ function translate() {
   if (!selected) element('title').textContent = text('choose');
   connection();
   showCurrent();
+  showAutomation();
   showMeasurement();
   if (messageKey) message(text(messageKey));
   else message();
@@ -452,6 +512,8 @@ async function call(action, extra = {}) {
 async function task(operation) {
   if (busy) return;
   busy = true;
+  element('autoEnabled').disabled = true;
+  element('autoRetry').disabled = true;
   document.querySelectorAll('button, select').forEach(node => { node.disabled = true; });
   try {
     await operation();
@@ -460,6 +522,8 @@ async function task(operation) {
     message(text('failed') + ': ' + error.message, true);
   } finally {
     busy = false;
+    element('autoEnabled').disabled = false;
+    showAutomation();
     document.querySelectorAll('button, select').forEach(node => { node.disabled = false; });
   }
 }
@@ -633,6 +697,8 @@ element('language').onchange = () => task(async () => {
   language = next;
   translate();
 });
+element('autoEnabled').onchange = configureAutomation;
+element('autoRetry').onchange = configureAutomation;
 element('refresh').onclick = refresh;
 element('save').onclick = save;
 element('apply').onclick = () => applyProfile(false);

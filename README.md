@@ -30,7 +30,7 @@ PICO Tuner does not obtain root, configure ADB, or bypass ADB authentication. Co
 4. Alternatively, **Apply & launch** closes the selected game, applies its profile, and launches it. Save progress before confirming.
 5. Use **Check game buffer** after loading the game to read the latest buffer size available in its logs.
 
-Resolution properties are **global**. Starting a game outside PICO Tuner uses the last applied settings; saved profiles do not switch automatically. There is no background watcher or hidden restart. Temporary OVR properties reset after a headset reboot, so reapply the profile when needed.
+Resolution properties are **global**. With automatic mode off, starting a game outside PICO Tuner uses the last applied settings. Enable **Automatic profiles for normal launches** to apply saved profiles before a fully closed game starts. A running session is left unchanged. See [automatic mode](docs/AUTO_MODE.md). Automatic mode must be re-enabled after a headset reboot. Temporary OVR properties also reset after reboot.
 
 Built-in profiles: Beat Saber 1920, Walkabout Mini Golf 1920, Budget Cuts Ultimate 1800, FNaF: Help Wanted 1728, Moss 1680, Moss: Book II 1650. Any installed launchable application can have a custom profile from 1024 to 3072. System applications are hidden by default.
 
@@ -44,7 +44,7 @@ The interface shows the **configured refresh rate** and the **system-reported re
 
 The app writes only four resolution properties, verifies them, and attempts to restore the previous values on an application or launch failure. **Restore original resolution** restores values captured on first use, including empty OVR values; it does not reset the headset to factory defaults. Existing profiles are retained.
 
-No mounting, unmounting, remounting, flashing, bootloader changes, system partition edits, thermal changes, CPU/GPU changes, or FFR changes are performed. See [safety details](docs/SAFETY.md).
+No mounting, unmounting, remounting, flashing, bootloader changes, system partition edits, thermal changes, CPU/GPU changes, or FFR changes are performed. See [safety details](docs/SAFETY.md). Automatic mode and its separately confirmed one-time startup retry are opt-in; either can be switched off.
 
 ## Development
 
