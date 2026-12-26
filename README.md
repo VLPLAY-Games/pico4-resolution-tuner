@@ -1,136 +1,57 @@
 # PICO Tuner
 
-**Русский** · [English](README.en.md)
+[Русский](README.ru.md) · [Releases](https://github.com/VLPLAY-Games/pico4-resolution-tuner/releases)
 
-PICO Tuner — приложение для настройки базового разрешения рендеринга на PICO 4.
-Доступны APK для шлема и программы с локальным веб-интерфейсом для Windows и Linux.
-Профили хранятся на шлеме и используются всеми версиями программы.
+A native PICO 4 application for managing base rendering resolution profiles for installed games. English is the default interface language; Russian is available in the header. The language choice is saved on the headset.
 
-## Загрузка
+## Installation
 
-Готовые файлы доступны в [GitHub Releases](https://github.com/VLPLAY-Games/pico4-resolution-tuner/releases):
+Download **PICO-Tuner.apk** from Releases or a successful APK workflow run and install it with an Android APK installer or ADB:
 
-- `PICO-Tuner.apk` — приложение для шлема;
-- `PICO-Tuner-Windows-x64.zip` — Windows 10/11 x64, с Python runtime и ADB;
-- `PICO-Tuner-Linux-x64.zip` — Linux x86_64 с glibc 2.35+, с Python runtime и ADB;
-- `SHA256SUMS.txt` — контрольные суммы файлов.
-
-Для готовых программ отдельная установка Python и ADB не требуется.
-Версия `1.0.0-beta` распространяется как предварительный выпуск.
-
-## Совместимость
-
-- PICO 4, модель A8110, PICO OS 5.9.9 / Android 10.
-- Для управления нужен уже настроенный root-ADB.
-- Для автономной работы APK нужен локальный ADB на `127.0.0.1:5555`.
-- Другие модели и версии прошивки заблокированы проверкой совместимости.
-
-Программа обнаруживает установленные приложения с доступной точкой запуска.
-Системные приложения скрыты по умолчанию; их можно показать переключателем.
-
-## Приложение на шлеме
-
-1. Установить `PICO-Tuner.apk` через интерфейс ПК или командой:
-
-   ```bash
-   adb install --no-incremental -r PICO-Tuner.apk
-   ```
-
-2. Открыть PICO Tuner в списке приложений шлема.
-3. Выбрать приложение и базовое разрешение на один глаз.
-4. Нажать «Применить и запустить».
-
-«Сохранить профиль» сохраняет настройки без перезапуска игры.
-«Применить и запустить» закрывает выбранное приложение, применяет профиль и
-запускает его заново. Перед повторным запуском необходимо сохранить игровой прогресс.
-
-После загрузки игры кнопка «Проверить буфер игры» показывает последний размер
-созданного Eye Buffer по логам процесса. Если данных нет, выводится сообщение
-об отсутствии измерения. Записанные системные параметры не подменяют результат измерения.
-
-## Windows и Linux
-
-Распаковать архив полностью, сохранив каталог `platform-tools` и остальные файлы.
-
-- **Windows:** запустить `PICO-Tuner.exe`.
-- **Linux:** запустить `./PICO-Tuner` из терминала. При необходимости выполнить
-  `chmod +x PICO-Tuner platform-tools/adb`.
-
-Интерфейс открывается в браузере на локальном адресе `127.0.0.1`. Интернет для
-обычной работы не требуется. Окно терминала управляет временем работы сервера:
-закрытие окна или `Ctrl+C` останавливает программу.
-
-Подключить шлем по USB с разрешённой отладкой. Кнопка «Установить на шлем»
-устанавливает встроенный APK. Кнопка «Активировать ADB» проверяет root и включает
-TCP-ADB на порту 5555. Получение root программа не выполняет.
-При нескольких устройствах можно указать `--serial СЕРИЙНЫЙ_НОМЕР`;
-для отдельного ADB — `--adb /путь/к/adb`.
-
-## Встроенные профили
-
-| Приложение | Базовое разрешение на один глаз |
-|---|---|
-| Beat Saber | 1920×1920 |
-| Walkabout Mini Golf | 1920×1920 |
-| Budget Cuts Ultimate | 1800×1800 |
-| FNaF: Help Wanted | 1728×1728 |
-| Moss | 1680×1680 |
-| Moss: Book II | 1650×1650 |
-
-Для остальных приложений можно создавать собственные профили.
-Допустимый диапазон ввода — 1024–3072 пикселей по каждой стороне.
-
-## Работа профилей и восстановление
-
-Настройки разрешения глобальные. Профиль применяется при запуске из PICO Tuner;
-запуск из другой библиотеки сохраняет последнее применённое значение.
-
-Базовое разрешение не является жёстким максимумом всех текстур игры. Игра может
-использовать внутренний масштаб, динамическое разрешение или отдельный множитель
-меню. Например, базовый буфер 1920×1920 с множителем меню 1,2 даёт 2304×2304.
-Проверка по логам показывает размер созданного буфера, а не непрерывное измерение
-внутреннего render viewport или FPS.
-
-Исходные значения сохраняются при первом подключении. Кнопка «Восстановить
-исходное разрешение» возвращает сохранённое состояние, сохраняя профили.
-Это восстановление предыдущих параметров, а не сброс к заводским настройкам.
-
-Параметры OVR-портов временные и сбрасываются после перезагрузки. Если локальный
-root-ADB после перезагрузки недоступен, требуется повторная активация с ПК.
-
-## Границы изменений
-
-Программа изменяет только четыре параметра разрешения PICO и OVR-портов.
-CPU/GPU, FFR, частота экрана и тепловая защита не меняются. При ошибке применения
-восстанавливаются предыдущие значения. Системные разделы, монтирование, загрузчик,
-прошивка и системный автозапуск не изменяются.
-
-Подробнее: [границы изменений и хранение данных](docs/SAFETY.md).
-
-## Запуск из исходников
-
-Требуются Python 3.10+ и ADB в `PATH` либо рядом с программой в `platform-tools`.
-Для Windows предусмотрен `start-windows.bat`: при первом запуске он загружает
-переносимый Python и ADB с официальных сайтов в каталог проекта.
-На Linux используется `./start-linux.sh`.
-
-```bash
-python3 pico_tuner.py --version
-python3 pico_tuner.py status
-python3 pico_tuner.py measure com.beatgames.beatsaber
-python3 pico_tuner.py save com.polyarc.MossGame 1680
-python3 pico_tuner.py launch com.polyarc.MossGame 1680
-python3 pico_tuner.py restore
+```sh
+adb install --no-incremental -r PICO-Tuner.apk
 ```
 
-Значение разрешения `0` означает применение сохранённых исходных параметров.
+Open PICO Tuner from the headset's applications. Updates signed with the same key preserve existing profiles. There is no desktop application.
 
-## Сборка и публикация
+## Requirements
 
-GitHub Actions выполняет тесты и собирает APK, Windows EXE и Linux executable.
-Push в `main` создаёт CI-артефакты. Тег вида `v1.0.0-beta` дополнительно публикует
-все готовые файлы и контрольные суммы в GitHub Releases. Теги с суффиксом
-публикуются как предварительные выпуски; релиз становится доступен после загрузки
-всех файлов. Для APK используется постоянный ключ из Actions Secrets.
+- PICO 4, model A8110; Android 8 or newer.
+- An existing local ADB connection on `127.0.0.1:5555` with root access.
+- Tested firmware: **5.9.9**. Other PICO 4 firmware versions can be used after acknowledging a warning before changing graphics settings. Compatibility is not guaranteed; root and property verification are still required.
 
-Подробнее: [инструкция по сборке](docs/BUILDING.md).
+PICO Tuner does not obtain root, configure ADB, or bypass ADB authentication. Connection errors indicate that the existing headset configuration must be checked.
+
+## Usage
+
+1. Select an installed game. Its installed version appears separately next to its name.
+2. Choose a base resolution per eye, or the original values. **Save profile** only stores the choice.
+3. Select **Apply without launching**, then open the game normally from the PICO library or file manager. A game that is already running may require a restart.
+4. Alternatively, **Apply & launch** closes the selected game, applies its profile, and launches it. Save progress before confirming.
+5. Use **Check game buffer** after loading the game to read the latest buffer size available in its logs.
+
+Resolution properties are **global**. Starting a game outside PICO Tuner uses the last applied settings; saved profiles do not switch automatically. There is no background watcher or hidden restart. Temporary OVR properties reset after a headset reboot, so reapply the profile when needed.
+
+Built-in profiles: Beat Saber 1920, Walkabout Mini Golf 1920, Budget Cuts Ultimate 1800, FNaF: Help Wanted 1728, Moss 1680, Moss: Book II 1650. Any installed launchable application can have a custom profile from 1024 to 3072. System applications are hidden by default.
+
+These are base Eye Buffer dimensions, not a hard upper limit. Game and menu multipliers can change the created buffer. On the tested Beat Saber OVR port, a base of 1920 produced a 1920×1920 buffer and a 2304×2304 menu buffer with its 1.2 multiplier. Other games require separate verification.
+
+## Refresh rate and FPS
+
+The interface shows the **configured refresh rate** and the **system-reported refresh rate** separately, with readable numbers such as `90 Hz` and `72 Hz`. These are not a game's FPS. The reported rate can differ from the configured value, including while the headset is asleep. Game FPS is not measured, and refresh rate settings are not changed.
+
+## Safety and restoration
+
+The app writes only four resolution properties, verifies them, and attempts to restore the previous values on an application or launch failure. **Restore original resolution** restores values captured on first use, including empty OVR values; it does not reset the headset to factory defaults. Existing profiles are retained.
+
+No mounting, unmounting, remounting, flashing, bootloader changes, system partition edits, thermal changes, CPU/GPU changes, or FFR changes are performed. See [safety details](docs/SAFETY.md).
+
+## Development
+
+Java classes separate UI, ADB transport, checked shell operations, profiles, app catalog, resolution transactions, and buffer measurements. The bilingual WebView interface is in `assets/index.html`.
+
+See [building and APK release automation](docs/BUILDING.md) and [validation](docs/TESTING.md). CI builds only the signed headset APK. Version tags publish the APK and its SHA-256 checksum to Releases.
+
+## License
+
+[Apache License 2.0](LICENSE).

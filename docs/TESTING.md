@@ -1,22 +1,12 @@
-# Проверка
+# Validation
 
-Локально выполнено:
+Automated checks:
 
-- компиляция Java под Android API 29 и сборка APK;
-- проверка v2/v3 подписи APK;
-- тесты протокола ADB по фиксированным бинарным векторам: корректный пакет,
-  повреждённые checksum/magic/длина, усечённые данные, кодирование пакетов;
-- тесты интерфейса: список шести стартовых профилей, значения 1680/1650,
-  сохранение, обновление после внешнего изменения, запрет неверного разрешения,
-  передача параметров запуска и поиск;
-- Python-тесты: откат частичной записи, восстановление исходных пустых/неравных
-  значений ширины/высоты, запрет некорректного пакета и разрешения.
+- Java compilation against Android API 29 and APK signature verification (v2/v3).
+- ADB protocol vectors: valid payload, checksum/magic corruption, invalid length, truncation and wire encoding.
+- Resolution transaction tests with a simulated property service: successful writes, verification failure, partial failure rollback and restoration of empty/non-square originals.
+- UI behavior tests: English default and Russian switching/persistence, installed game versions, search, profiles, invalid resolution rejection, apply without launching, explicit launch, confirmation cancellation, untested firmware consent, configured versus reported refresh rate formatting, and buffer measurement.
 
-Тест локального HTTP-сервера включён в CI. Для него требуется возможность открыть
-loopback-сокет; в ограниченной локальной песочнице такой доступ запрещён.
+Earlier device validation on PICO 4 A8110 firmware 5.9.9 established that the Beat Saber OVR port honored a base of 1920: recommended and created buffer 1920×1920, menu buffer 2304×2304 with the game's 1.2 multiplier. This is not a measurement of per-frame rendering scale or FPS.
 
-На устройстве подтверждены установка APK 1.1 и действие OVR-параметров на
-Beat Saber: recommended 1920×1920, созданные буферы 1920×1920 и 2304×2304
-(меню с множителем 1.2). Семь Python-тестов, включая loopback HTTP, пройдены.
-Другие игры, FPS и сохранение root-ADB после перезагрузки отдельно не проверены. Значения getprop не доказывают размер текстур.
-Windows EXE и Linux binary собираются и проверяются на соответствующих runners CI.
+Other firmware versions, other game runtimes, and root-ADB availability after reboot require separate device validation. A successful getprop verification alone does not prove a game's rendered dimensions. Installation and UI smoke checks do not restart games or change resolution profiles.

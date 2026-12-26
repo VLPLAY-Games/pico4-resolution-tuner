@@ -13,7 +13,7 @@ if [ ! -f "$PICO_RELEASE_NOTES" ]; then
   echo 'Release notes are missing.' >&2
   exit 1
 fi
-PICO_RELEASE_FILES=(release-assets/PICO-Tuner.apk release-assets/PICO-Tuner-Windows-x64.zip release-assets/PICO-Tuner-Linux-x64.zip release-assets/SHA256SUMS.txt)
+PICO_RELEASE_FILES=(release-assets/PICO-Tuner.apk release-assets/SHA256SUMS.txt)
 PICO_EXISTING_DRAFT="$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft 2>/dev/null || true)"
 if [ "$PICO_EXISTING_DRAFT" = false ]; then
   echo 'The release is already published; leaving existing assets unchanged.'

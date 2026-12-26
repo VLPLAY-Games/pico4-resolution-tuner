@@ -5,10 +5,11 @@ export JAVA_HOME="${PICO_JAVA_HOME:-$PWD/tools/java/usr/lib/jvm/java-17-openjdk-
 export PATH="$JAVA_HOME/bin:$PATH"
 PICO_BUILD_TOOLS="${PICO_BUILD_TOOLS:-$PWD/tools/sdk/android-14}"
 PICO_ANDROID_JAR="${PICO_ANDROID_JAR:-$PWD/tools/sdk/android-10/android.jar}"
+rm -rf build/classes build/dex
 mkdir -p build/classes build/dex dist tools
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$PICO_ANDROID_JAR:$PICO_BUILD_TOOLS/core-lambda-stubs.jar" -d build/classes src/ru/local/picotuner/*.java
 "$PICO_BUILD_TOOLS/d8" --lib "$PICO_ANDROID_JAR" --min-api 26 --output build/dex build/classes/ru/local/picotuner/*.class
-"$PICO_BUILD_TOOLS/aapt" package -f -M AndroidManifest.xml -I "$PICO_ANDROID_JAR" -A assets -F build/unsigned.apk
+"$PICO_BUILD_TOOLS/aapt" package -f -M AndroidManifest.xml -I "$PICO_ANDROID_JAR" -A assets -S res -F build/unsigned.apk
 python3 - <<'PY'
 from zipfile import ZipFile
 with ZipFile('build/unsigned.apk', 'a') as z:

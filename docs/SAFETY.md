@@ -1,46 +1,22 @@
-# Границы изменений
+# Safety boundaries
 
-Программа не выполняет mount/umount/remount, не меняет boot/recovery/system/vendor,
-не устанавливает root, не запускает picohaxx, не меняет SELinux, не обновляет
-прошивку и не настраивает системный автозапуск.
+PICO Tuner supports PICO 4 model A8110. Firmware 5.9.9 has been tested; other firmware requires a warning acknowledgement before applying or restoring graphics settings. A root check remains mandatory. Supporting a firmware number does not establish that its graphics runtime honors the same properties.
 
-Графические параметры, которые она записывает:
+The app connects only to the existing loopback ADB endpoint on port 5555. Authentication requests stop the connection; no authorization bypass, exploit, daemon installation, or root activation is implemented.
 
-- persist.pvr.config.eyebuffer_width
-- persist.pvr.config.eyebuffer_height
-- debug.sys.ovrport.fixedtexturewidth
-- debug.sys.ovrport.fixedtextureheight
+Only these graphics properties are writable:
 
-Частоты экрана, CPU/GPU, FFR и тепловая защита не изменяются.
-Сохранённое исходное разрешение — состояние на момент первого подключения
-(на проверенном шлеме 1920×1920), а не утверждение о заводском разрешении.
+- `persist.pvr.config.eyebuffer_width`
+- `persist.pvr.config.eyebuffer_height`
+- `debug.sys.ovrport.fixedtexturewidth`
+- `debug.sys.ovrport.fixedtextureheight`
 
-Установка APK — обычная пользовательская установка adb install.
-Профили и исходные значения хранятся в каталоге данных этого APK:
-/sdcard/Android/data/ru.local.picotuner/files/state.json.
-При удалении APK этот файл может исчезнуть. ПК сохраняет исходные значения
-в backups/original-СЕРИЙНЫЙ_НОМЕР.json при записи профилей.
+Original values are saved in the app's `state.json`. Each application of settings captures the current values, writes the target, verifies it, and attempts rollback on failure. Launch failures also trigger rollback. Rollback can fail if ADB or the property service becomes unavailable; an error is reported. Original restoration preserves empty values and separate width/height values. Uninstalling the app can remove its backup, so restore before uninstalling if needed.
 
-В приложении шлема ADB-клиент подключается только к 127.0.0.1:5555 и
-не обходит запрос AUTH. Он требует уже работающий root-ADB.
-На проверенном шлеме ADB TCP 5555 и root уже включены до установки.
-ADB на шлеме сейчас слушает все сетевые интерфейсы: используйте доверенную сеть.
-Кнопка «Активировать ADB» на ПК лишь проверяет root и выполняет adb tcpip 5555;
-автоматического получения root или изменения boot-раздела нет.
-Если после перезагрузки локальный root-ADB перестанет работать, понадобится
-повторная активация с ПК. Перезагрузка для проверки автоматически не выполняется.
+Resolution properties are global. Apply without launching does not stop or start any game. Apply & launch explicitly stops only the selected target before applying its profile. Saving a profile does not apply it. Normal launches retain the last applied values; there is no automatic profile watcher. Temporary OVR values disappear on headset reboot. Games may ignore these properties or apply internal multipliers.
 
-Запуск из PICO Tuner закрывает выбранное приложение, записывает разрешение,
-проверяет чтением getprop и запускает приложение заново. Перед этим интерфейс
-предупреждает о сохранении прогресса. Другие игры принудительно не останавливаются.
-При ошибке записи восстанавливаются все четыре предыдущих значения.
-OVR-параметры временные (debug): после перезагрузки они сбрасываются.
-Профиль применяется заново при запуске игры через PICO Tuner.
+The interface separately labels configured and reported refresh rates. Neither is a game FPS measurement. Refresh rate, CPU/GPU, FFR and thermal settings are read-only or untouched.
 
-Настройки глобальные и persist-параметры переживают перезагрузку. Профили
-не переключаются при запуске из сторонней библиотеки. Для обычного возврата
-используйте «Восстановить исходное разрешение». Это не удаляет профили.
-Getprop подтверждает запись параметров. Кнопка «Проверить буфер игры» читает
-последний размер созданного eye swapchain из logcat конкретного процесса.
-Это не измерение текущего внутреннего render viewport и не проверка FPS.
-Для OVR-портов и динамического разрешения нужна отдельная проверка в игре.
+No mount, unmount, remount, flashing, bootloader changes, system partition modifications, game file edits, or game APK modifications are performed. App storage, normal APK installation and the four properties above are the only relevant writes.
+
+The UI loads only bundled HTML. Navigation, file access and content access are disabled. Shell package names, resolution ranges and saved original values are validated. The bridge exposes a fixed action set. Firmware warning consent is required by the backend as well as the UI for each untested-firmware graphics operation.

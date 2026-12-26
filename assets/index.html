@@ -1,34 +1,650 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="pico-token" content="__TOKEN__"><title>PICO Tuner</title>
-<style>
-:root{color-scheme:dark;font:16px system-ui,sans-serif;background:#101726;color:#ebf1fb}*{box-sizing:border-box}body{margin:0}header{padding:22px 28px;border-bottom:1px solid #2a354b;display:flex;align-items:center;gap:18px;flex-wrap:wrap}h1{margin:0;font-size:25px}header span{color:#a6b8d2}button,input{font:inherit;border-radius:9px;border:1px solid #394866;padding:11px 15px;background:#202d45;color:#ebf1fb}button{cursor:pointer}button:hover{background:#304466}button:disabled{opacity:.45;cursor:wait}.primary{background:#61dfbe;color:#092d26;border-color:#61dfbe;font-weight:700}.primary:hover{background:#91f4d7;color:#092d26}.toolbar{margin-left:auto;display:flex;gap:8px}main{max-width:1280px;margin:auto;padding:22px;display:grid;grid-template-columns:minmax(260px,43%) 1fr;gap:22px}section{background:#172236;border:1px solid #293852;border-radius:14px;padding:20px}.list{overflow:auto;max-height:64vh;min-height:240px}.game{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;margin:7px 0;gap:10px;background:#1c2a40}.game.active{border:1px solid #61dfbe;background:#24483f}.game small{display:block;color:#a6b8d2;font-size:11px;word-break:break-all}.badge{font-size:13px;white-space:nowrap;color:#8af0d3}h2{font-size:23px;margin:0 0 8px}p{line-height:1.55;color:#b9c8de}.muted{font-size:13px;color:#94a8c5}.status{background:#132f2b;border:1px solid #2d6555;padding:12px 20px;margin:18px 22px 0;border-radius:10px}.error{background:#40272d;border-color:#ac5668;white-space:pre-wrap}.current{padding:12px;background:#101b2c;border-radius:8px;line-height:1.6;margin:18px 0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}label{display:block;margin:14px 0 7px}input[type=number]{width:150px;font-size:22px}#search{width:100%;margin-bottom:10px}.presets{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.presets button{padding:7px 10px;font-size:13px}#pkg{overflow-wrap:anywhere}footer{padding:0 24px 20px;color:#94a8c5;font-size:13px}@media(max-width:720px){main{grid-template-columns:1fr}.list{max-height:32vh}header{padding:15px}.toolbar{margin-left:0}section{padding:15px}}:focus-visible{outline:3px solid #61dfbe;outline-offset:2px}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PICO Tuner</title>
+  <style>
+:root {
+  color-scheme:dark;
+  font:16px system-ui,sans-serif;
+  background:#101726;
+  color:#ebf1fb;
+}
+* {
+  box-sizing:border-box;
+}
+body {
+  margin:0;
+}
+header {
+  padding:22px 28px;
+  border-bottom:1px solid #2a354b;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  flex-wrap:wrap;
+}
+h1 {
+  margin:0;
+  font-size:25px;
+}
+header span {
+  color:#a6b8d2;
+}
+button,input {
+  font:inherit;
+  border-radius:9px;
+  border:1px solid #394866;
+  padding:11px 15px;
+  background:#202d45;
+  color:#ebf1fb;
+}
+button {
+  cursor:pointer;
+}
+button:hover {
+  background:#304466;
+}
+button:disabled {
+  opacity:.45;
+  cursor:wait;
+}
+.primary {
+  background:#61dfbe;
+  color:#092d26;
+  border-color:#61dfbe;
+  font-weight:700;
+}
+.primary:hover {
+  background:#91f4d7;
+  color:#092d26;
+}
+.toolbar {
+  margin-left:auto;
+  display:flex;
+  gap:8px;
+}
+main {
+  max-width:1280px;
+  margin:auto;
+  padding:22px;
+  display:grid;
+  grid-template-columns:minmax(260px,43%) 1fr;
+  gap:22px;
+}
+section {
+  background:#172236;
+  border:1px solid #293852;
+  border-radius:14px;
+  padding:20px;
+}
+.list {
+  overflow:auto;
+  max-height:64vh;
+  min-height:240px;
+}
+.game {
+  width:100%;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:7px 0;
+  gap:10px;
+  background:#1c2a40;
+}
+.game.active {
+  border:1px solid #61dfbe;
+  background:#24483f;
+}
+.game small {
+  display:block;
+  color:#a6b8d2;
+  font-size:11px;
+  word-break:break-all;
+}
+.badge {
+  font-size:13px;
+  white-space:nowrap;
+  color:#8af0d3;
+}
+h2 {
+  font-size:23px;
+  margin:0 0 8px;
+}
+p {
+  line-height:1.55;
+  color:#b9c8de;
+}
+.muted {
+  font-size:13px;
+  color:#94a8c5;
+}
+.status {
+  background:#132f2b;
+  border:1px solid #2d6555;
+  padding:12px 20px;
+  margin:18px 22px 0;
+  border-radius:10px;
+}
+.error {
+  background:#40272d;
+  border-color:#ac5668;
+  white-space:pre-wrap;
+}
+.current {
+  padding:12px;
+  background:#101b2c;
+  border-radius:8px;
+  line-height:1.6;
+  margin:18px 0;
+}
+.actions {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin:18px 0;
+}
+label {
+  display:block;
+  margin:14px 0 7px;
+}
+input[type=number] {
+  width:150px;
+  font-size:22px;
+}
+#search {
+  width:100%;
+  margin-bottom:10px;
+}
+.presets {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin:12px 0;
+}
+.presets button {
+  padding:7px 10px;
+  font-size:13px;
+}
+#pkg {
+  overflow-wrap:anywhere;
+}
+footer {
+  padding:0 24px 20px;
+  color:#94a8c5;
+  font-size:13px;
+}
+@media(max-width:720px) {
+  main {
+    grid-template-columns:1fr;
+  }
+  .list {
+    max-height:32vh;
+  }
+  header {
+    padding:15px;
+  }
+  .toolbar {
+    margin-left:0;
+  }
+  section {
+    padding:15px;
+  }
+}
+:focus-visible {
+  outline:3px solid #61dfbe;
+  outline-offset:2px;
+}
+select {
+  font:inherit;
+  padding:9px;
+  border:1px solid #394866;
+  border-radius:9px;
+  background:#202d45;
+  color:#ebf1fb;
+}
+.connection {
+  font-size:12px;
+  border:1px solid #59647a;
+  border-radius:20px;
+  padding:5px 10px;
+  color:#b9c8de;
+}
+.connection.online {
+  color:#8af0d3;
+  border-color:#2d6555;
+  background:#132f2b;
+}
+.version {
+  font-size:12px;
+  border:1px solid #40506a;
+  border-radius:5px;
+  padding:2px 5px;
+  display:inline-block;
+  margin-left:8px;
+  color:#b9c8de;
+}
+.warning {
+  background:#3b301b;
+  border:1px solid #9a7937;
+  padding:12px;
+  border-radius:9px;
+  color:#ffdc92;
+}
+#message:empty {
+  display:none;
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.logo {
+  width:42px;
+  height:42px;
+}
+#device {
+  font-size:13px;
+}
+#version {
+  font-size:12px;
+}
 </style>
-<header><h1>PICO Tuner <span style="font-size:13px">1.0.0-beta</span></h1><span id="device">Подключение…</span><div class="toolbar"><button class="pc" onclick="installApp()">Установить на шлем</button><button class="pc" onclick="activate()">Активировать ADB</button><button onclick="refresh()">Обновить</button></div></header>
-<div id="message" class="status" role="status">Читаю настройки шлема…</div>
-<main><section><input id="search" type="search" placeholder="Найти игру или приложение" aria-label="Поиск"><label class="muted"><input id="system" type="checkbox"> Показывать системные приложения</label><p id="count" class="muted"></p><div id="games" class="list"></div></section>
-<section><h2 id="title">Выберите игру</h2><div id="pkg" class="muted"></div><div class="current" id="current">Текущее глобальное разрешение: —</div><div id="measurement" class="muted">Размер буфера игры ещё не проверен.</div><div id="editor" hidden>
-<label for="resolution">Базовый Eye Buffer на один глаз</label><div><input type="number" id="resolution" min="1024" max="3072" step="1" value="1920"> <b>× <span id="height">1920</span></b> пикселей</div><div class="presets" id="presets"></div><label><input id="original" type="checkbox"> Использовать исходное разрешение шлема</label>
-<div class="actions"><button onclick="measure()">Проверить буфер игры</button><button onclick="save()">Сохранить профиль</button><button class="primary" onclick="launch()">Применить и запустить</button></div><p class="muted">Профиль применяется перед запуском игры. При повторном запуске игра закроется: сначала сохраните прогресс. Для других приложений можно задать своё разрешение.</p></div>
-<button onclick="restore()">Восстановить исходное разрешение</button>
-<p class="muted">Разрешение — глобальная настройка. Чтобы переключать профили, запускайте игры из PICO Tuner. При обычном запуске из библиотеки останется последнее применённое разрешение.</p><p class="muted">Проверяется запись системных параметров. Кнопка проверки показывает последний буфер, созданный игрой, по логам. Внутриигровой масштаб и FPS требуют отдельной проверки. Частоты, CPU/GPU и FFR эта версия не меняет.</p></section></main>
-<footer>Доступны встроенные профили и пользовательские настройки для установленных приложений. Профили общие для приложения на шлеме и версии на ПК. Поддерживаются параметры PICO и OVR-портов. В меню игры возможен дополнительный множитель. На шлеме нужен локальный root-ADB на порту 5555.</footer>
-<script>
-'use strict';const native=typeof PicoNative!=='undefined';let data=null,selected='',busy=false;
-if(native)document.querySelectorAll('.pc').forEach(e=>e.hidden=true);
-function msg(t,error=false){const e=document.getElementById('message');e.textContent=t;e.className='status'+(error?' error':'');}
-async function call(action,extra={}){if(native){await new Promise(r=>setTimeout(r,30));const r=JSON.parse(PicoNative.call(JSON.stringify({action,...extra})));if(!r.ok)throw Error(r.error);return r;}const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Pico-Token':document.querySelector('meta[name=pico-token]').content},body:JSON.stringify({action,...extra})});const v=await r.json();if(!v.ok)throw Error(v.error);return v;}
-async function task(f){if(busy)return;busy=true;document.querySelectorAll('button').forEach(e=>e.disabled=true);try{await f();}catch(e){msg(e.message+'\nЕсли локальный ADB недоступен, подключите USB к ПК и нажмите «Активировать ADB» в версии для ПК.',true);}finally{busy=false;document.querySelectorAll('button').forEach(e=>e.disabled=false);}}
-function render(){if(!data)return;const query=document.getElementById('search').value.toLowerCase(),system=document.getElementById('system').checked;const apps=data.apps.filter(a=>(system||!a.system)&&(a.name+' '+a.package).toLowerCase().includes(query));apps.sort((a,b)=>Number(Object.prototype.hasOwnProperty.call(data.state.profiles,b.package))-Number(Object.prototype.hasOwnProperty.call(data.state.profiles,a.package))||a.name.localeCompare(b.name));const list=document.getElementById('games');list.textContent='';for(const a of apps){const b=document.createElement('button');b.className='game'+(a.package===selected?' active':'');b.disabled=busy;const text=document.createElement('span');text.textContent=a.name;const small=document.createElement('small');small.textContent=a.package;text.append(small);b.append(text);const tag=document.createElement('span');tag.className='badge';const n=data.state.profiles[a.package];tag.textContent=n?n+' × '+n:'Исходное';b.append(tag);b.onclick=()=>select(a.package);list.append(b);}document.getElementById('count').textContent=apps.length+' приложений';}
-function select(p){selected=p;const a=data.apps.find(a=>a.package===p);document.getElementById('measurement').textContent='Буфер этой игры ещё не проверен. В меню и игровом процессе он может отличаться.';document.getElementById('title').textContent=a.name;document.getElementById('pkg').textContent=p;document.getElementById('editor').hidden=false;const n=data.state.profiles[p]||0;document.getElementById('original').checked=n===0;document.getElementById('resolution').value=n||1920;sync();render();}
-function sync(){const original=document.getElementById('original').checked;document.getElementById('resolution').disabled=original;document.getElementById('height').textContent=document.getElementById('resolution').value;}
-function resolution(){if(!selected)throw Error('Выберите приложение');if(document.getElementById('original').checked)return 0;const n=Number(document.getElementById('resolution').value);if(!Number.isInteger(n)||n<1024||n>3072)throw Error('Введите целое разрешение от 1024 до 3072');return n;}
-async function load(){data=await call('status');document.getElementById('device').textContent=data.device;document.getElementById('current').textContent='Записано глобально: '+(data.current[0]||'авто')+' × '+(data.current[1]||'авто')+' на глаз. Исходное: '+(data.state.original.width||'авто')+' × '+(data.state.original.height||'авто')+'. Частота экрана: '+(data.current[3]||'неизвестна')+' Гц.';render();if(data.apps.some(a=>a.package===selected)){select(selected);}else if(data.apps.length){const first=data.apps.find(a=>a.package==='com.beatgames.beatsaber');select(first?first.package:data.apps[0].package);}else{selected='';document.getElementById('editor').hidden=true;}}
-function refresh(){task(async()=>{msg('Читаю настройки…');await load();msg('Соединение установлено. Root-ADB подтверждён.');});}
-function save(){task(async()=>{const n=resolution();await call('save',{package:selected,resolution:n});await load();msg('Профиль сохранён. Он применится при запуске через PICO Tuner.');});}
-function launch(){if(!selected)return;if(!confirm('Применить профиль и запустить выбранную игру? Если она уже запущена, она будет закрыта. Сначала сохраните прогресс.'))return;task(async()=>{const n=resolution();msg('Применяю профиль и запускаю игру…');await call('launch',{package:selected,resolution:n});await load();msg('Параметры записаны, игра запущена. Нажмите «Проверить буфер игры» после её загрузки. В меню разрешение может отличаться от базового.');});}
-function measure(){if(!selected)return;task(async()=>{const result=await call('measure',{package:selected});const m=result.measurement;document.getElementById('measurement').textContent=m.available?'Игра создала: '+m.width+' × '+m.height+' на глаз. Последняя запись: '+m.time+'. Это размер буфера; внутренний масштаб может отличаться.':m.reason;msg(m.available?'Размер буфера найден в логах игры.':'Размер буфера пока не подтверждён.',!m.available);});}
-function restore(){if(!confirm('Восстановить исходное глобальное разрешение? Для действующей игры может понадобиться перезапуск.'))return;task(async()=>{await call('restore');await load();msg('Исходное глобальное разрешение восстановлено. Профили сохранены.');});}
-function installApp(){task(async()=>{msg('Устанавливаю PICO Tuner на шлем…');await call('install');await load();msg('PICO Tuner установлен. Откройте его в приложениях шлема.');});}
-function activate(){task(async()=>{msg('Проверяю root и включаю локальный доступ ADB…');await call('activate');await load();msg('ADB активирован. Можно открыть PICO Tuner в шлеме и отключить USB.');});}
-for(const n of [1504,1650,1680,1728,1800,1920,2048,2160]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{document.getElementById('original').checked=false;document.getElementById('resolution').value=n;sync();};document.getElementById('presets').append(b);}
-document.getElementById('search').oninput=render;document.getElementById('system').onchange=render;document.getElementById('resolution').oninput=sync;document.getElementById('original').onchange=sync;refresh();
-</script></html>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#61dfbe"/><path d="M14 25h36v18H38l-6-5-6 5H14z" fill="#102738"/><path d="M23 16v9m18-9v9" stroke="#102738" stroke-width="5"/><circle cx="24" cy="33" r="4" fill="#61dfbe"/><circle cx="40" cy="33" r="4" fill="#61dfbe"/></svg>
+      <h1>PICO Tuner <span id="version">1.0.0</span></h1>
+    </div>
+    <span id="device">PICO 4</span>
+    <span id="connection" class="connection" role="status"></span>
+    <div class="toolbar">
+      <select id="language" aria-label="Language"><option value="en">English</option><option value="ru">Русский</option></select>
+      <button id="refresh" data-i18n="refresh"></button>
+    </div>
+  </header>
+  <div id="message" class="status" role="status"></div>
+  <main>
+    <section>
+      <input id="search" type="search">
+      <label class="muted"><input id="system" type="checkbox"> <span data-i18n="system"></span></label>
+      <p id="count" class="muted"></p>
+      <div id="games" class="list"></div>
+    </section>
+    <section>
+      <div id="firmwareWarning" class="warning" hidden></div>
+      <h2><span id="title"></span><span id="gameVersion" class="version" hidden></span></h2>
+      <div id="pkg" class="muted"></div>
+      <div class="current" id="current"></div>
+      <div id="measurement" class="muted"></div>
+      <div id="editor" hidden>
+        <label for="resolution" data-i18n="buffer"></label>
+        <div><input type="number" id="resolution" min="1024" max="3072" step="1" value="1920"> <b>× <span id="height">1920</span></b> <span data-i18n="pixels"></span></div>
+        <div class="presets" id="presets"></div>
+        <label><input id="original" type="checkbox"> <span data-i18n="original"></span></label>
+        <div class="actions">
+          <button id="measure" data-i18n="measure"></button>
+          <button id="save" data-i18n="save"></button>
+          <button id="apply" data-i18n="apply"></button>
+          <button id="launch" class="primary" data-i18n="launch"></button>
+        </div>
+        <p class="muted" data-i18n="applyHelp"></p>
+      </div>
+      <button id="restore" data-i18n="restore"></button>
+      <p class="muted" data-i18n="globalHelp"></p>
+      <p class="muted" data-i18n="measurementHelp"></p>
+    </section>
+  </main>
+  <footer data-i18n="footer"></footer>
+  <script>'use strict';
+
+const strings = {
+  en: {
+    refresh: 'Refresh', system: 'Show system apps', search: 'Find a game or application',
+    connected: 'ADB connected', disconnected: 'ADB disconnected', connecting: 'Connecting…',
+    choose: 'Select a game', buffer: 'Base Eye Buffer per eye', pixels: 'pixels',
+    original: 'Use the original headset resolution', measure: 'Check game buffer',
+    save: 'Save profile', apply: 'Apply without launching', launch: 'Apply & launch',
+    restore: 'Restore original resolution', auto: 'Auto', apps: '{count} applications',
+    applyHelp: 'Apply without launching, then open the game normally from the PICO library or file manager. Changes take effect when the game creates its buffer; a running game may need a restart.',
+    globalHelp: 'Resolution settings are global. Normal launches use the last applied resolution. Saved profiles do not switch automatically when starting games outside PICO Tuner. Temporary OVR settings reset after a headset reboot.',
+    measurementHelp: 'The check reads the latest game buffer from logs. A game or menu may use its own resolution multiplier. Game FPS is not measured. Refresh rate, CPU/GPU and FFR settings are left unchanged.',
+    footer: 'PICO 4 · Native headset app · Existing local root-ADB required on port 5555 · Apache License 2.0',
+    configured: 'Configured refresh rate: {value} Hz', reported: 'System-reported refresh rate: {value} Hz',
+    unknown: 'Unknown', global: 'Global base resolution: {width} × {height} per eye',
+    fps: 'Game FPS: not measured', untested: 'Firmware {version} is untested. Verified on 5.9.9; features may behave differently or be unavailable.',
+    compatibilityConfirm: 'This firmware has not been tested. Compatibility may differ from 5.9.9. Continue with this change?',
+    launchConfirm: 'Apply this profile and launch the selected game? If it is already running, it will be closed. Save your progress first.',
+    applyConfirm: 'Apply this global resolution? No game will be closed or launched. Other games will also use this resolution on their next launch.',
+    restoreConfirm: 'Restore the original global resolution? A running game may need a restart.',
+    reading: 'Reading settings…', saved: 'Profile saved. Apply it before opening the game.',
+    applied: 'Resolution applied. Open the game normally; restart it if it was already running.',
+    launched: 'Resolution applied and game launched. Check the buffer after loading.',
+    restored: 'Original resolution restored. Profiles retained.', invalid: 'Enter an integer from 1024 to 3072.',
+    notSelected: 'Select an application.', unchecked: 'The game buffer has not been checked yet.',
+    notRunning: 'This game is not running.', noBuffer: 'No buffer size found in the available game logs. Wait for the game to load and try again.',
+    measured: 'Latest buffer: {width} × {height} per eye ({time}). Internal rendering scale may differ.',
+    adbHelp: 'Check the existing root-ADB connection on port 5555. No PC application is required.',
+    failed: 'Operation failed', version: 'Version {version}',
+  },
+  ru: {
+    refresh: 'Обновить', system: 'Показывать системные приложения', search: 'Найти игру или приложение',
+    connected: 'ADB подключён', disconnected: 'ADB отключён', connecting: 'Подключение…',
+    choose: 'Выберите игру', buffer: 'Базовый Eye Buffer на один глаз', pixels: 'пикселей',
+    original: 'Использовать исходное разрешение шлема', measure: 'Проверить буфер игры',
+    save: 'Сохранить профиль', apply: 'Применить без запуска', launch: 'Применить и запустить',
+    restore: 'Восстановить исходное разрешение', auto: 'Авто', apps: '{count} приложений',
+    applyHelp: 'Примените без запуска, затем откройте игру как обычно из библиотеки PICO или проводника. Настройка действует при создании буфера; запущенной игре может понадобиться перезапуск.',
+    globalHelp: 'Разрешение — глобальная настройка. Обычный запуск использует последнее применённое разрешение. Сохранённые профили автоматически не переключаются при запуске вне PICO Tuner. Временные параметры OVR сбрасываются после перезагрузки шлема.',
+    measurementHelp: 'Проверка читает последний буфер игры из логов. Игра или меню могут использовать свой множитель разрешения. FPS игры не измеряется. Частоты, CPU/GPU и FFR не меняются.',
+    footer: 'PICO 4 · Приложение для шлема · Нужен существующий локальный root-ADB на порту 5555 · Apache License 2.0',
+    configured: 'Настроенная частота: {value} Гц', reported: 'Частота по данным системы: {value} Гц',
+    unknown: 'Неизвестна', global: 'Глобальное базовое разрешение: {width} × {height} на глаз',
+    fps: 'FPS игры: не измеряется', untested: 'Прошивка {version} не проверена. Работа проверялась на 5.9.9; некоторые функции могут работать иначе или быть недоступны.',
+    compatibilityConfirm: 'Эта прошивка не проверена. Совместимость может отличаться от 5.9.9. Продолжить изменение?',
+    launchConfirm: 'Применить профиль и запустить выбранную игру? Если она уже запущена, она будет закрыта. Сначала сохраните прогресс.',
+    applyConfirm: 'Применить это глобальное разрешение? Игры не будут закрыты или запущены. Другие игры также используют это разрешение при следующем запуске.',
+    restoreConfirm: 'Восстановить исходное глобальное разрешение? Запущенной игре может понадобиться перезапуск.',
+    reading: 'Читаю настройки…', saved: 'Профиль сохранён. Примените его перед открытием игры.',
+    applied: 'Разрешение применено. Откройте игру обычным способом; перезапустите её, если она уже работала.',
+    launched: 'Разрешение применено, игра запущена. Проверьте буфер после загрузки.',
+    restored: 'Исходное разрешение восстановлено. Профили сохранены.', invalid: 'Введите целое число от 1024 до 3072.',
+    notSelected: 'Выберите приложение.', unchecked: 'Буфер игры ещё не проверен.',
+    notRunning: 'Эта игра сейчас не запущена.', noBuffer: 'В доступных логах игры нет размера буфера. Дождитесь загрузки и повторите проверку.',
+    measured: 'Последний буфер: {width} × {height} на глаз ({time}). Внутренний масштаб может отличаться.',
+    adbHelp: 'Проверьте существующее подключение root-ADB на порту 5555. Программа для ПК не требуется.',
+    failed: 'Операция не выполнена', version: 'Версия {version}',
+  },
+};
+
+let language = 'en';
+let data = null;
+let selected = '';
+let busy = false;
+let online = false;
+let lastMeasurement = null;
+let messageKey = '';
+
+function element(id) {
+  return document.getElementById(id);
+}
+
+function text(key, values = {}) {
+  let result = strings[language][key] || strings.en[key] || key;
+  for (const [name, value] of Object.entries(values)) {
+    result = result.split('{' + name + '}').join(String(value));
+  }
+  return result;
+}
+
+function message(value = '', error = false) {
+  const target = element('message');
+  target.textContent = value;
+  target.className = 'status' + (error ? ' error' : '');
+}
+
+function notify(key) {
+  messageKey = key;
+  message(text(key));
+}
+
+function connection() {
+  element('connection').textContent = text(online ? 'connected' : 'disconnected');
+  element('connection').className = 'connection' + (online ? ' online' : '');
+}
+
+function formatHz(value) {
+  const number = Number(value);
+  if (!value || !Number.isFinite(number) || number <= 0) return text('unknown');
+  return String(Math.round(number * 10) / 10);
+}
+
+function showCurrent() {
+  if (!data) return;
+  const resolution = text('global', {
+    width: data.current[0] || text('auto'), height: data.current[1] || text('auto'),
+  });
+  element('current').textContent = resolution + '. '
+    + text('configured', {value: formatHz(data.configuredHz)}) + '. '
+    + text('reported', {value: formatHz(data.reportedHz)}) + '. ' + text('fps') + '.';
+  element('firmwareWarning').hidden = data.testedFirmware;
+  element('firmwareWarning').textContent = text('untested', {version: data.firmware});
+}
+
+function showMeasurement() {
+  let value = text('unchecked');
+  if (lastMeasurement) {
+    value = lastMeasurement.available
+      ? text('measured', lastMeasurement) : text(lastMeasurement.reason);
+  }
+  element('measurement').textContent = value;
+}
+
+function translate() {
+  document.documentElement.lang = language;
+  element('language').value = language;
+  document.querySelectorAll('[data-i18n]').forEach(node => {
+    node.textContent = text(node.dataset.i18n);
+  });
+  element('search').placeholder = text('search');
+  element('search').setAttribute('aria-label', text('search'));
+  if (!selected) element('title').textContent = text('choose');
+  connection();
+  showCurrent();
+  showMeasurement();
+  if (messageKey) message(text(messageKey));
+  else message();
+  render();
+  if (selected && data) showSelectedVersion();
+}
+
+async function call(action, extra = {}) {
+  await new Promise(resolve => setTimeout(resolve, 30));
+  if (typeof PicoNative === 'undefined') throw Error(text('adbHelp'));
+  const result = JSON.parse(PicoNative.call(JSON.stringify({action, ...extra})));
+  if (!result.ok) throw Error(result.error);
+  return result;
+}
+
+async function task(operation) {
+  if (busy) return;
+  busy = true;
+  document.querySelectorAll('button, select').forEach(node => { node.disabled = true; });
+  try {
+    await operation();
+  } catch (error) {
+    messageKey = '';
+    message(text('failed') + ': ' + error.message, true);
+  } finally {
+    busy = false;
+    document.querySelectorAll('button, select').forEach(node => { node.disabled = false; });
+  }
+}
+
+function render() {
+  if (!data) return;
+  const query = element('search').value.toLowerCase();
+  const includeSystem = element('system').checked;
+  const apps = data.apps.filter(app => (includeSystem || !app.system)
+    && (app.name + ' ' + app.package).toLowerCase().includes(query));
+  const hasProfile = app => Object.prototype.hasOwnProperty.call(data.state.profiles, app.package);
+  apps.sort((a, b) => Number(hasProfile(b)) - Number(hasProfile(a)) || a.name.localeCompare(b.name));
+  const list = element('games');
+  list.textContent = '';
+  for (const app of apps) {
+    const button = document.createElement('button');
+    button.className = 'game' + (app.package === selected ? ' active' : '');
+    button.disabled = busy;
+    const name = document.createElement('span');
+    name.textContent = app.name;
+    const version = document.createElement('span');
+    version.className = 'version';
+    version.textContent = app.version || '—';
+    name.append(version);
+    const packageName = document.createElement('small');
+    packageName.textContent = app.package;
+    name.append(packageName);
+    button.append(name);
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    const size = data.state.profiles[app.package];
+    badge.textContent = size ? size + ' × ' + size : text('original');
+    button.append(badge);
+    button.onclick = () => select(app.package);
+    list.append(button);
+  }
+  element('count').textContent = text('apps', {count: apps.length});
+}
+
+function showSelectedVersion() {
+  const app = data.apps.find(app => app.package === selected);
+  if (!app) return;
+  element('title').textContent = app.name;
+  element('gameVersion').hidden = false;
+  element('gameVersion').textContent = text('version', {version: app.version || '—'});
+}
+
+function select(packageName) {
+  if (selected !== packageName) lastMeasurement = null;
+  selected = packageName;
+  showSelectedVersion();
+  showMeasurement();
+  element('pkg').textContent = packageName;
+  element('editor').hidden = false;
+  const size = data.state.profiles[packageName] || 0;
+  element('original').checked = size === 0;
+  element('resolution').value = size || 1920;
+  sync();
+  render();
+}
+
+function sync() {
+  element('resolution').disabled = element('original').checked;
+  element('height').textContent = element('resolution').value;
+}
+
+function resolution() {
+  if (!selected) throw Error(text('notSelected'));
+  if (element('original').checked) return 0;
+  const size = Number(element('resolution').value);
+  if (!Number.isInteger(size) || size < 1024 || size > 3072) throw Error(text('invalid'));
+  return size;
+}
+
+async function load() {
+  try {
+    data = await call('status');
+    online = true;
+  } catch (error) {
+    online = false;
+    connection();
+    throw error;
+  }
+  language = data.language === 'ru' ? 'ru' : 'en';
+  element('device').textContent = data.device;
+  translate();
+  if (data.apps.some(app => app.package === selected)) select(selected);
+  else if (data.apps.length) select(data.apps[0].package);
+  else {
+    selected = '';
+    element('title').textContent = text('choose');
+    element('gameVersion').hidden = true;
+    element('editor').hidden = true;
+  }
+}
+
+function refresh() {
+  return task(async () => {
+    notify('reading');
+    await load();
+    messageKey = '';
+    message();
+  });
+}
+
+function save() {
+  return task(async () => {
+    await call('save', {package: selected, resolution: resolution()});
+    await load();
+    notify('saved');
+  });
+}
+
+function compatibilityConsent() {
+  return !!data && (data.testedFirmware || confirm(text('compatibilityConfirm')));
+}
+
+function applyProfile(launchGame) {
+  if (!selected || !data) return;
+  if (!confirm(text(launchGame ? 'launchConfirm' : 'applyConfirm'))) return;
+  if (!compatibilityConsent()) return;
+  return task(async () => {
+    await call(launchGame ? 'launch' : 'apply', {
+      package: selected, resolution: resolution(), allowUntested: !data.testedFirmware,
+    });
+    lastMeasurement = null;
+    await load();
+    notify(launchGame ? 'launched' : 'applied');
+  });
+}
+
+function launch() {
+  return applyProfile(true);
+}
+
+function measure() {
+  if (!selected) return;
+  return task(async () => {
+    const result = await call('measure', {package: selected});
+    lastMeasurement = result.measurement;
+    showMeasurement();
+    messageKey = '';
+    message();
+  });
+}
+
+function restore() {
+  if (!data || !confirm(text('restoreConfirm')) || !compatibilityConsent()) return;
+  return task(async () => {
+    await call('restore', {allowUntested: !data.testedFirmware});
+    lastMeasurement = null;
+    await load();
+    notify('restored');
+  });
+}
+
+for (const size of [1504, 1650, 1680, 1728, 1800, 1920, 2048, 2160]) {
+  const button = document.createElement('button');
+  button.textContent = size;
+  button.onclick = () => {
+    element('original').checked = false;
+    element('resolution').value = size;
+    sync();
+  };
+  element('presets').append(button);
+}
+
+element('language').onchange = () => task(async () => {
+  const next = element('language').value;
+  await call('language', {value: next});
+  language = next;
+  translate();
+});
+element('refresh').onclick = refresh;
+element('save').onclick = save;
+element('apply').onclick = () => applyProfile(false);
+element('launch').onclick = launch;
+element('measure').onclick = measure;
+element('restore').onclick = restore;
+element('search').oninput = render;
+element('system').onchange = render;
+element('resolution').oninput = sync;
+element('original').onchange = sync;
+translate();
+refresh();
+</script>
+</body>
+</html>

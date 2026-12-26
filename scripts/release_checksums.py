@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 folder = Path(sys.argv[1] if len(sys.argv) > 1 else 'release-assets')
-names = ['PICO-Tuner.apk', 'PICO-Tuner-Windows-x64.zip', 'PICO-Tuner-Linux-x64.zip']
+names = ['PICO-Tuner.apk']
 lines = []
 for name in sorted(names):
     path = folder / name
@@ -16,4 +16,4 @@ for name in sorted(names):
             checksum.update(block)
     lines.append(checksum.hexdigest() + '  ' + name + '\n')
 (folder / 'SHA256SUMS.txt').write_text(''.join(lines), encoding='utf-8')
-print('Checksums written for all three release packages')
+print('Checksums written for the APK')
